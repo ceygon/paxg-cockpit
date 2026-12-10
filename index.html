@@ -68,7 +68,7 @@
             <span id="connDot" class="w-2 h-2 rounded-full bg-emerald-400 badge-pulse"></span>
             Canlı Fiyat
           </div>
-          <div id="livePrice" class="font-mono text-lg font-extrabold text-amber-400">3,795.14 $</div>
+          <div id="livePrice" class="font-mono text-lg font-extrabold text-amber-400">3,750.00 $</div>
         </div>
         <div class="text-right border-l border-white/10 pl-3">
           <div class="text-[10px] text-slate-400">24s Değişim</div>
@@ -86,21 +86,21 @@
       </div>
 
       <div class="p-3.5 bg-slate-900/70 border border-white/10 rounded-xl">
-        <div class="text-[11px] text-slate-400">Canlı Kasa Başabaş</div>
-        <div class="font-mono text-base font-bold text-cyan-400 mt-0.5">4,278.92 $</div>
-        <div class="text-[10px] text-emerald-400 mt-1">Eski: <strike class="text-slate-500">4,622$</strike> ▼ 343$</div>
+        <div class="text-[11px] text-slate-400">Gerçek Kasa Başabaş</div>
+        <div class="font-mono text-base font-bold text-cyan-400 mt-0.5">4,331.60 $</div>
+        <div class="text-[10px] text-amber-400 mt-1">Funding+Komisyon: -321.24 $</div>
       </div>
 
       <div class="p-3.5 bg-slate-900/70 border border-white/10 rounded-xl">
         <div class="text-[11px] text-slate-400">Likidasyon Fiyatı</div>
-        <div class="font-mono text-base font-bold text-emerald-400 mt-0.5">2,444.81 $</div>
-        <div class="text-[10px] text-slate-400 mt-1">Mesafe: %35.6 Güvenli</div>
+        <div class="font-mono text-base font-bold text-emerald-400 mt-0.5">2,467.77 $</div>
+        <div class="text-[10px] text-slate-400 mt-1">Mesafe: %34.2 Güvenli</div>
       </div>
 
       <div class="p-3.5 bg-slate-900/70 border border-white/10 rounded-xl">
-        <div class="text-[11px] text-slate-400">Marjin Oranı (UniMMR)</div>
-        <div class="font-mono text-base font-bold text-emerald-400 mt-0.5">21.58 %</div>
-        <div class="text-[10px] text-emerald-400 mt-1">Sağlık: Mükemmel</div>
+        <div class="text-[11px] text-slate-400">Marjin Sağlığı (UniMMR)</div>
+        <div class="font-mono text-base font-bold text-emerald-400 mt-0.5">21.14</div>
+        <div class="text-[10px] text-emerald-400 mt-1">Likidasyon Sınırı: 1.05</div>
       </div>
     </div>
 
@@ -171,9 +171,9 @@
         <div>
           <div class="flex justify-between text-xs mb-1">
             <span class="text-slate-400">Simüle Edilen Altın Fiyatı:</span>
-            <span id="lblSimPrice" class="font-mono font-bold text-amber-400 text-sm">3,800 $</span>
+            <span id="lblSimPrice" class="font-mono font-bold text-amber-400 text-sm">3,750 $</span>
           </div>
-          <input id="rngPrice" type="range" min="3400" max="4500" step="10" value="3800" class="w-full accent-cyan-400 cursor-pointer" />
+          <input id="rngPrice" type="range" min="3400" max="4500" step="10" value="3750" class="w-full accent-cyan-400 cursor-pointer" />
           <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
             <span>3,400$</span>
             <span>3,785$ (Dip)</span>
@@ -212,8 +212,8 @@
         <div class="sm:col-span-5 flex flex-col justify-between gap-2">
           <div class="p-3 bg-black/40 border border-white/5 rounded-xl">
             <div class="text-[11px] text-slate-400">Yeni Kasa Başabaş:</div>
-            <div id="simRealBE" class="font-mono text-base font-bold text-cyan-400 mt-0.5">4,278.92 $</div>
-            <div id="simSaved" class="text-[10px] text-emerald-400 mt-0.5">▼ 343$ Aşağı İndi</div>
+            <div id="simRealBE" class="font-mono text-base font-bold text-cyan-400 mt-0.5">4,331.60 $</div>
+            <div id="simSaved" class="text-[10px] text-emerald-400 mt-0.5">▼ 0$ Aşağı İndi</div>
           </div>
 
           <div class="p-3 bg-black/40 border border-white/5 rounded-xl">
@@ -247,7 +247,7 @@
 
   <script>
     // Live Binance WebSocket
-    let currentLivePrice = 3795.14;
+    let currentLivePrice = 3750.00;
     const livePriceEl = document.getElementById('livePrice');
     const liveChangeEl = document.getElementById('liveChange');
     const connDot = document.getElementById('connDot');
@@ -309,7 +309,7 @@
 
     const BASE_SIZE = 6.000;
     const BASE_ENTRY = 4278.0615;
-    const BASE_FEES = 5.67; // current debt / funding
+    const BASE_FEES = 321.24; // cumulative funding + commission since Aug 27
     const PROFIT_PER_CYCLE = 276.99; // 1.319 * (4085 - 3875)
 
     let animTimer = null;
@@ -345,15 +345,16 @@
       }
 
       const avgEntry = totalCost / activeSize;
-      const realBE = avgEntry - (bankedProfit / activeSize);
+      const realBE = avgEntry + ((BASE_FEES - bankedProfit) / activeSize);
       const unrealized = (price - avgEntry) * activeSize;
-      const netCashPnl = unrealized + bankedProfit;
+      const netCashPnl = unrealized + bankedProfit - BASE_FEES;
 
-      const holdPnl = (price - BASE_ENTRY) * BASE_SIZE;
+      const holdPnl = (price - BASE_ENTRY) * BASE_SIZE - BASE_FEES;
 
       simRealBE.textContent = realBE.toFixed(2) + ' $';
-      const saved = BASE_ENTRY - realBE;
-      simSaved.textContent = '▼ ' + Math.round(saved) + '$ Aşağı İndi';
+      const initialRealBE = BASE_ENTRY + (BASE_FEES / BASE_SIZE);
+      const saved = initialRealBE - realBE;
+      simSaved.textContent = (saved >= 0 ? '▼ ' : '▲ ') + Math.abs(Math.round(saved)) + '$ Aşağı İndi';
 
       simNetPnl.textContent = (netCashPnl >= 0 ? '+' : '') + netCashPnl.toFixed(0) + ' $';
       simNetPnl.className = 'font-mono text-base font-bold mt-0.5 ' + (netCashPnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
@@ -375,7 +376,7 @@
       const yOf = (p) => H - 18 - ((p - minP) / (maxP - minP)) * (H - 32);
 
       const refs = [
-        { p: 4278, label: 'Giriş Başabaş (4,278$)', color: '#ef4444', dash: [3, 3] },
+        { p: 4332, label: 'Başabaş+Funding (4,332$)', color: '#ef4444', dash: [3, 3] },
         { p: realBE, label: 'Yeni Başabaş (' + Math.round(realBE) + '$)', color: '#31B7BC', dash: [] },
         { p: 4085, label: 'TP2 (4,085$)', color: '#10B981', dash: [4, 2] },
         { p: 3940, label: 'TP1 (3,940$)', color: '#10B981', dash: [4, 2] },
@@ -460,7 +461,7 @@
         animTimer = null;
         btnPlay.textContent = '▶ Animasyon Başlat';
       }
-      rngPrice.value = 3800;
+      rngPrice.value = 3750;
       rngCycles.value = 0;
       animText.textContent = 'Canlı duruma sıfırlandı';
       updateSim();
